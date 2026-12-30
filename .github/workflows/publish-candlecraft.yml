@@ -1,0 +1,30 @@
+name: Publish Candlecraft 0.2.42
+on:
+  push:
+    branches: [publish-candlecraft-0.2.42]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Archi-ept/Candlecraft' && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify both archives and publish the bilingual guide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Archi-ept/Candlecraft
+          TARGET: 491a6ea2a9225e007d6f075647d2ead25e46663f
+        run: |
+          set -eu
+          for file in Candlecraft-0.2.42.zip Candlecraft-0.2.42-source.zip; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/downloads/$file?ref=$TARGET" > "$file"
+          done
+          echo "6e949da5c4dcb9bfe41d3e4d96c5329b818819e705300a02a876772c9a106a34  Candlecraft-0.2.42.zip" | sha256sum -c -
+          echo "eab09975a0bcb4942ccd56b943952df36b30e76ec8cfc4d53597aed12a32c55b  Candlecraft-0.2.42-source.zip" | sha256sum -c -
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/README.md?ref=$TARGET" > guide.md
+          echo '**Install / Установка** — `Candlecraft-0.2.42.zip` → `TheLongDark/`' > notes.md
+          echo >> notes.md
+          sed -n '/^## English/,$p' guide.md >> notes.md
+          grep -q 'Русский' notes.md
+          gh release create v0.2.42 Candlecraft-0.2.42.zip Candlecraft-0.2.42-source.zip --title 'Candlecraft v0.2.42' --target "$TARGET" --notes-file notes.md --latest
