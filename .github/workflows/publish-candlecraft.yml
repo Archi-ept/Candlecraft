@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   release:
-    if: github.repository == 'Archi-ept/Candlecraft' && github.event.created
+    if: github.repository == 'Archi-ept/Candlecraft' && github.event.before == '95d82e8fd9c348ecf39e22c6f3a6975cf2fd67aa'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -18,11 +18,11 @@ jobs:
         run: |
           set -eu
           for file in Candlecraft-0.2.42.zip Candlecraft-0.2.42-source.zip; do
-            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/downloads/$file?ref=$TARGET" > "$file"
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$TARGET/downloads/$file" > "$file"
           done
           echo "6e949da5c4dcb9bfe41d3e4d96c5329b818819e705300a02a876772c9a106a34  Candlecraft-0.2.42.zip" | sha256sum -c -
           echo "eab09975a0bcb4942ccd56b943952df36b30e76ec8cfc4d53597aed12a32c55b  Candlecraft-0.2.42-source.zip" | sha256sum -c -
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/README.md?ref=$TARGET" > guide.md
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$TARGET/README.md" > guide.md
           echo '**Install / Установка** — `Candlecraft-0.2.42.zip` → `TheLongDark/`' > notes.md
           echo >> notes.md
           sed -n '/^## English/,$p' guide.md >> notes.md
